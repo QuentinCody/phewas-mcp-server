@@ -1,4 +1,5 @@
 import type { ApiFetchFn } from "@bio-mcp/shared/codemode/catalog";
+import { isJsonMediaType } from "@bio-mcp/shared/http/response-reader";
 import { openGwasRequest } from "./opengwas-request";
 
 const BASE_URL = "https://api.opengwas.io/api";
@@ -18,7 +19,7 @@ async function readResponse(response: Response, route: string, jwt?: string) {
     const hint = response.status === 429 ? " Respect Retry-After and X-Allowance headers before another query." : " Check credentials, dataset access and provider status.";
     throw Object.assign(new Error(`OpenGWAS HTTP ${response.status}.${hint}`), { status: response.status, data: { meta } });
   }
-  if (!response.headers.get("content-type")?.includes("json")) throw new Error("OpenGWAS returned a non-JSON response.");
+  if (!isJsonMediaType(response.headers.get("content-type"))) throw new Error("OpenGWAS returned a non-JSON response.");
   const raw = await response.text();
   // An upstream echo must never expose the configured credential to the isolate.
   const safe = jwt ? raw.split(jwt).join("[REDACTED]") : raw;

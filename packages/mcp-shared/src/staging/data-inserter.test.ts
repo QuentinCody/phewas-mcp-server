@@ -189,4 +189,12 @@ describe("trackEntityRelationships", () => {
 		);
 		expect(state.relationshipData.size).toBe(0);
 	});
+
+	it("flattens nested boolean true to 1 and false to 0 in mapEntityToSchema", () => {
+		const row = mapTo(
+			{ flags: { verified: true, archived: false } },
+			{ flags_verified: "INTEGER", flags_archived: "INTEGER" },
+		);
+		expect(row).toEqual({ flags_verified: 1, flags_archived: 0 });
+	});
 });

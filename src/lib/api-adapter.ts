@@ -21,6 +21,7 @@
  */
 
 import type { ApiFetchFn } from "@bio-mcp/shared/codemode/catalog";
+import { isJsonMediaType } from "@bio-mcp/shared/http/response-reader";
 import {
     COHORT_BUILD,
     formatForCohort,
@@ -138,7 +139,7 @@ function createCohortApiFetch(): ApiFetchFn {
         }
 
         const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("json")) {
+        if (!isJsonMediaType(contentType)) {
             const text = await response.text();
             if (rest.startsWith("/api/")) throw new Error(`Expected JSON from ${cohort}; received ${contentType || "unknown content type"}.`);
             return { status: response.status, data: cohort === "finngen" ? { html: text, meta: { finngen: finnGenReleaseMetadata(selectedRelease) } } : text };
